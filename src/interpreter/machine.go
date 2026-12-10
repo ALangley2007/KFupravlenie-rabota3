@@ -61,6 +61,8 @@ func (machine *Machine) execute(command instruction) error {
 		machine.stack = append(machine.stack, machine.data[command.operand])
 	case assembler.OpcodeWriteMemory:
 		return machine.writeMemory(command.operand)
+	case assembler.OpcodeSubtract:
+		return machine.subtract()
 	}
 	return nil
 }

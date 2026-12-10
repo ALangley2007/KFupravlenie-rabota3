@@ -29,7 +29,7 @@ func decode(code []byte) (instruction, error) {
 	case assembler.OpcodeWriteMemory:
 		return command, validateOperand(command.operand, assembler.MaxOffset)
 	case assembler.OpcodeSubtract:
-		return command, errors.New("sub is not supported until stage 4")
+		return command, validateOperand(command.operand, 0)
 	default:
 		return command, fmt.Errorf("unknown opcode %d", command.opcode)
 	}

@@ -34,6 +34,26 @@ func TestInterpreterCLICopiesArray(t *testing.T) {
 	assertFileBytes(t, dumpPath, want)
 }
 
+func TestInterpreterCLISubtractsAndStores(t *testing.T) {
+	directory := t.TempDir()
+	binaryPath := filepath.Join(directory, "subtract.bin")
+	dumpPath := filepath.Join(directory, "subtract.csv")
+	args := []string{"-input", "fixtures/subtract.json", "-output", binaryPath}
+	var stderr bytes.Buffer
+	if code := cli.Run(args, io.Discard, &stderr); code != successExitCode {
+		t.Fatalf("assembler exit code %d: %s", code, &stderr)
+	}
+	args = []string{"-input", binaryPath, "-output", dumpPath, "-start", "0", "-end", "3"}
+	if code := cli.RunInterpreter(args, &stderr); code != successExitCode || stderr.Len() != 0 {
+		t.Fatalf("interpreter exit code %d: %s", code, &stderr)
+	}
+	want, err := os.ReadFile("fixtures/subtract.csv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertFileBytes(t, dumpPath, want)
+}
+
 func TestInterpreterCLIUsageErrors(t *testing.T) {
 	valid := []string{"-input", "program.bin", "-output", "memory.csv", "-start", "0", "-end", "1"}
 	cases := [][]string{
@@ -61,10 +81,11 @@ func TestInterpreterCLIUsageErrors(t *testing.T) {
 func TestInterpreterCLIPreservesDumpOnExecutionError(t *testing.T) {
 	directory := t.TempDir()
 	cases := map[string][]byte{
-		"truncated": {0x80},
-		"unknown":   {0x00, 0x00, 0x00, 0x00},
-		"underflow": {0x53, 0x00, 0x00, 0x00},
-		"sub":       {0xA5, 0x00, 0x00, 0x00},
+		"truncated":     {0x80},
+		"unknown":       {0x00, 0x00, 0x00, 0x00},
+		"underflow":     {0x53, 0x00, 0x00, 0x00},
+		"sub underflow": {0xA5, 0x00, 0x00, 0x00},
+		"sub bits":      {0xA5, 0x01, 0x00, 0x00},
 	}
 	for name, code := range cases {
 		t.Run(name, func(t *testing.T) {

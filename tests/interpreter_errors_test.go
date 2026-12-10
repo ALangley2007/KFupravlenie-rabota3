@@ -29,7 +29,12 @@ func TestMachineRejectsInvalidInstructions(t *testing.T) {
 			"nonzero unused instruction bits"},
 		{"write bits", map[string]uint32{"A": assembler.OpcodeWriteMemory, "B": assembler.MaxOffset + 1},
 			"nonzero unused instruction bits"},
-		{"sub", map[string]uint32{"A": assembler.OpcodeSubtract}, "sub is not supported until stage 4"},
+		{"sub bits", map[string]uint32{"A": assembler.OpcodeSubtract, "B": 1},
+			"nonzero unused instruction bits"},
+		{"sub middle bits", map[string]uint32{"A": assembler.OpcodeSubtract, "B": 1 << 8},
+			"nonzero unused instruction bits"},
+		{"sub high bits", map[string]uint32{"A": assembler.OpcodeSubtract, "B": 1 << 16},
+			"nonzero unused instruction bits"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
